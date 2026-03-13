@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🔥 Roast Me</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --orange: #ff4500;
+        --gold: #ffd700;
+        --bg: #0a0a0a;
+        --card: rgba(255, 255, 255, 0.03);
+        --border: rgba(255, 69, 0, 0.3);
+        --mono: "Share Tech Mono", monospace;
+        --head: "Bebas Neue", Impact, sans-serif;
+      }
+
+      body {
+        background: var(--bg);
+        color: #fff;
+        font-family: var(--mono);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(
+            ellipse at 10% 10%,
+            rgba(255, 69, 0, 0.12) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse at 90% 90%,
+            rgba(138, 43, 226, 0.12) 0%,
+            transparent 60%
+          ),
+          linear-gradient(135deg, #0a0a0a 0%, #12001f 50%, #0a0a0a 100%);
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.06) 2px,
+          rgba(0, 0, 0, 0.06) 4px
+        );
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 20px 64px;
+      }
+
+      /* ── HEADER ── */
+      .header {
+        text-align: center;
+        margin-bottom: 44px;
+      }
+
+      .fire {
+        font-size: 60px;
+        display: block;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      h1 {
+        font-family: var(--head);
+        font-size: clamp(52px, 13vw, 90px);
+        letter-spacing: 5px;
+        line-height: 1;
+        background: linear-gradient(90deg, #ff4500, #ff8c00, #ffd700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 28px rgba(255, 69, 0, 0.4));
+        margin: 6px 0 4px;
+      }
+
+      .sub {
+        font-size: 11px;
+        color: #555;
+        letter-spacing: 4px;
+      }
+
+      /* ── UPLOAD ── */
+      .drop {
+        border: 2px dashed #333;
+        border-radius: 18px;
+        padding: 52px 20px;
+        text-align: center;
+        cursor: pointer;
+        background: var(--card);
+        transition: all 0.3s;
+        margin-bottom: 18px;
+      }
+      .drop:hover,
+      .drop.over {
+        border-color: var(--orange);
+        background: rgba(255, 69, 0, 0.06);
+        box-shadow: 0 0 36px rgba(255, 69, 0, 0.15);
+      }
+      .drop.has-img {
+        padding: 18px;
+        border-color: var(--orange);
+        border-style: solid;
+      }
+
+      .drop-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+        display: block;
+      }
+      .drop-title {
+        font-family: var(--head);
+        font-size: 20px;
+        letter-spacing: 3px;
+        color: #ccc;
+        margin-bottom: 4px;
+      }
+      .drop-hint {
+        font-size: 12px;
+        color: #444;
+        letter-spacing: 1px;
+      }
+
+      #fileInput {
+        display: none;
+      }
+
+      #preview {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      #prevImg {
+        max-height: 260px;
+        max-width: 100%;
+        border-radius: 12px;
+        border: 2px solid var(--orange);
+        box-shadow: 0 0 28px rgba(255, 69, 0, 0.3);
+      }
+      .chg-hint {
+        font-size: 11px;
+        color: #555;
+        letter-spacing: 2px;
+      }
+
+      /* ── BUTTON ── */
+      #roastBtn {
+        display: none;
+        width: 100%;
+        padding: 17px;
+        font-family: var(--head);
+        font-size: 22px;
+        letter-spacing: 5px;
+        background: linear-gradient(90deg, #ff4500, #ff8c00);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 0 28px rgba(255, 69, 0, 0.4);
+        margin-bottom: 26px;
+      }
+      #roastBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 36px rgba(255, 69, 0, 0.6);
+      }
+      #roastBtn:active {
+        transform: translateY(0);
+      }
+      #roastBtn:disabled {
+        background: #222;
+        box-shadow: none;
+        cursor: not-allowed;
+        transform: none;
+        color: #555;
+      }
+
+      /* ── LOADING ── */
+      #loading {
+        display: none;
+        text-align: center;
+        margin-bottom: 26px;
+      }
+      .bar {
+        height: 3px;
+        background: #1a1a1a;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--orange), var(--gold));
+        border-radius: 3px;
+        animation: loadBar 4s ease infinite;
+      }
+      .msgs {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .msg {
+        font-size: 12px;
+        color: #555;
+        letter-spacing: 1px;
+        opacity: 0;
+        animation: fadeUp 0.5s ease forwards;
+      }
+      .msg:nth-child(1) {
+        animation-delay: 0.2s;
+      }
+      .msg:nth-child(2) {
+        animation-delay: 1.4s;
+      }
+      .msg:nth-child(3) {
+        animation-delay: 2.6s;
+      }
+
+      /* ── ERROR ── */
+      #errBox {
+        display: none;
+        background: rgba(255, 50, 50, 0.08);
+        border: 1px solid rgba(255, 50, 50, 0.3);
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 13px;
+        color: #f87171;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      /* ── RESULTS ── */
+      #results {
+        display: none;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        animation: slideUp 0.5s ease;
+      }
+
+      /* Level */
+      .lvl-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .lvl-lbl {
+        font-size: 11px;
+        color: #555;
+        letter-spacing: 3px;
+        min-width: 90px;
+      }
+      .lvl-track {
+        flex: 1;
+        height: 7px;
+        background: #1a1a1a;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .lvl-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #4ade80, #facc15, #ef4444);
+        border-radius: 4px;
+        transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+      .lvl-num {
+        font-family: var(--head);
+        font-size: 44px;
+        line-height: 1;
+        color: #fff;
+        text-shadow: 0 0 18px #fff3;
+        min-width: 60px;
+        text-align: right;
+      }
+
+      /* Lines */
+      .lines {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 26px;
+      }
+      .line {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 14px;
+        background: rgba(255, 69, 0, 0.05);
+        border-left: 3px solid var(--orange);
+        border-radius: 0 10px 10px 0;
+        opacity: 0;
+        transform: translateX(-16px);
+        transition: all 0.4s ease;
+      }
+      .line.on {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      .num {
+        font-size: 11px;
+        color: #555;
+        min-width: 22px;
+        padding-top: 3px;
+      }
+      .txt {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #ddd;
+      }
+
+      /* Final */
+      .final {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 69, 0, 0.1),
+          rgba(138, 43, 226, 0.1)
+        );
+        border: 1px solid rgba(255, 69, 0, 0.4);
+        border-radius: 14px;
+        padding: 22px;
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .final-lbl {
+        font-size: 11px;
+        color: #ff8c00;
+        letter-spacing: 4px;
+        margin-bottom: 10px;
+      }
+      .final-txt {
+        font-size: clamp(14px, 2.8vw, 18px);
+        color: #fff;
+        line-height: 1.65;
+        font-style: italic;
+      }
+
+      /* Copy */
+      .copy-btn {
+        width: 100%;
+        padding: 13px;
+        background: transparent;
+        border: 1px solid #2a2a2a;
+        border-radius: 10px;
+        color: #555;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 2px;
+        transition: all 0.2s;
+      }
+      .copy-btn:hover {
+        border-color: var(--orange);
+        color: var(--orange);
+        background: rgba(255, 69, 0, 0.05);
+      }
+
+      /* ── ANIMATIONS ── */
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      @keyframes loadBar {
+        0% {
+          width: 0%;
+        }
+        60% {
+          width: 80%;
+        }
+        100% {
+          width: 95%;
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(7px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(22px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .wrap {
+          padding: 28px 14px 48px;
+        }
+        #results {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <span class="fire">🔥</span>
+        <h1>ROAST ME</h1>
+        <p class="sub">UPLOAD · GET DESTROYED · GO VIRAL</p>
+      </div>
+
+      <div class="drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*" />
+        <div id="dropPrompt">
+          <span class="drop-icon">📸</span>
+          <p class="drop-title">DROP YOUR PHOTO HERE</p>
+          <p class="drop-hint">click to browse · jpg, png, webp</p>
+        </div>
+        <div id="preview">
+          <img id="prevImg" src="" alt="Preview" />
+          <p class="chg-hint">CLICK TO CHANGE VICTIM</p>
+        </div>
+      </div>
+
+      <button id="roastBtn">🎤 ROAST ME NOW</button>
+
+      <div id="loading">
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="msgs">
+          <p class="msg">👀 Analyzing your entire vibe...</p>
+          <p class="msg">💀 Calibrating max savagery...</p>
+          <p class="msg">🔥 Cooking the burns fresh...</p>
+        </div>
+      </div>
+
+      <div id="errBox"></div>
+
+      <div id="results">
+        <div class="lvl-row">
+          <span class="lvl-lbl">ROAST LEVEL</span>
+          <div class="lvl-track"><div class="lvl-fill" id="lvlFill"></div></div>
+          <span class="lvl-num" id="lvlNum">—</span>
+        </div>
+        <div class="lines" id="lines"></div>
+        <div class="final">
+          <p class="final-lbl">⚡ FINAL ROAST ⚡</p>
+          <p class="final-txt" id="finalTxt"></p>
+        </div>
+        <button class="copy-btn" id="copyBtn">
+          📋 COPY ROAST TO CLIPBOARD
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const drop = document.getElementById("drop");
+      const fileInput = document.getElementById("fileInput");
+      const dropPmt = document.getElementById("dropPrompt");
+      const preview = document.getElementById("preview");
+      const prevImg = document.getElementById("prevImg");
+      const roastBtn = document.getElementById("roastBtn");
+      const loading = document.getElementById("loading");
+      const errBox = document.getElementById("errBox");
+      const results = document.getElementById("results");
+      const lvlFill = document.getElementById("lvlFill");
+      const lvlNum = document.getElementById("lvlNum");
+      const linesEl = document.getElementById("lines");
+      const finalTxt = document.getElementById("finalTxt");
+      const copyBtn = document.getElementById("copyBtn");
+
+      let selectedFile = null;
+      let lastRoast = {};
+
+      /* ── Upload ── */
+      drop.addEventListener("click", () => fileInput.click());
+      drop.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        drop.classList.add("over");
+      });
+      drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+      drop.addEventListener("drop", (e) => {
+        e.preventDefault();
+        drop.classList.remove("over");
+        handleFile(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener("change", (e) =>
+        handleFile(e.target.files[0]),
+      );
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        selectedFile = file;
+        prevImg.src = URL.createObjectURL(file);
+        dropPmt.style.display = "none";
+        preview.style.display = "flex";
+        drop.classList.add("has-img");
+        roastBtn.style.display = "block";
+        results.style.display = "none";
+        errBox.style.display = "none";
+      }
+
+      /* ── Generate ── */
+      roastBtn.addEventListener("click", generate);
+
+      async function generate() {
+        if (!selectedFile) return;
+        roastBtn.disabled = true;
+        roastBtn.textContent = "🔥 COOKING THE BURNS...";
+        results.style.display = "none";
+        errBox.style.display = "none";
+
+        loading.style.display = "block";
+        document.querySelectorAll(".msg").forEach((el) => {
+          el.style.animation = "none";
+          void el.offsetWidth;
+          el.style.animation = "";
+        });
+
+        try {
+          const form = new FormData();
+          form.append("image", selectedFile);
+
+          const res = await fetch("http://localhost:3000/roast", {
+            method: "POST",
+            body: form,
+          });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+
+          loading.style.display = "none";
+          parseAndShow(data.text);
+        } catch (err) {
+          loading.style.display = "none";
+          errBox.textContent =
+            "⚠️ " +
+            (err.message || "Something went wrong. Is the server running?");
+          errBox.style.display = "block";
+        }
+
+        roastBtn.disabled = false;
+        roastBtn.textContent = "🎤 ROAST ME AGAIN";
+      }
+
+      /* ── Parse & Display ── */
+      function parseAndShow(text) {
+        const lvl =
+          parseInt((text.match(/Roast Level:\s*(\d+)/i) || [])[1]) || 7;
+        const lines = [...text.matchAll(/^\d+\.\s*(.+)/gm)].map((m) =>
+          m[1].trim(),
+        );
+        const final = (
+          (text.match(/Final Roast:\s*(.+)/i) || [])[1] || ""
+        ).trim();
+
+        lastRoast = { lvl, lines, final };
+        results.style.display = "block";
+
+        setTimeout(() => {
+          lvlFill.style.width = lvl * 10 + "%";
+          lvlNum.textContent = lvl + "/10";
+        }, 100);
+
+        linesEl.innerHTML = "";
+        lines.forEach((line, i) => {
+          const d = document.createElement("div");
+          d.className = "line";
+          d.innerHTML = `<span class="num">${i + 1}.</span><p class="txt">${line}</p>`;
+          linesEl.appendChild(d);
+          setTimeout(() => d.classList.add("on"), 200 + i * 130);
+        });
+
+        finalTxt.textContent = "\u201c" + final + "\u201d";
+      }
+
+      /* ── Copy ── */
+      copyBtn.addEventListener("click", () => {
+        const { lvl, lines, final } = lastRoast;
+        if (!lines?.length) return;
+        const t = `🔥 Roast Level: ${lvl}/10\n\n${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}\n\n💀 Final Roast: "${final}"`;
+        navigator.clipboard.writeText(t).then(() => {
+          copyBtn.textContent = "✅ COPIED!";
+          setTimeout(() => {
+            copyBtn.textContent = "📋 COPY ROAST TO CLIPBOARD";
+          }, 2000);
+        });
+      });
+    </script>
+  </body>
+</html>
